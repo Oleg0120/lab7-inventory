@@ -1,0 +1,267 @@
+openapi: 3.0.3
+
+info:
+  title: Inventory API
+  description: Сервіс інвентаризації речей (лабораторна робота №7)
+  version: 1.0.0
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+# Сервіс відкритий, без авторизації
+security: []
+
+servers:
+  - url: /
+    description: Поточний хост (для локального запуску)
+
+paths:
+  /api/items:
+    get:
+      summary: Список усіх речей
+      operationId: listItems
+      responses:
+        '200':
+          description: Масив речей
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Item' }
+        '500':
+          description: Внутрішня помилка сервера
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /api/items/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ItemId'
+    get:
+      summary: Отримати одну річ
+      operationId: getItem
+      responses:
+        '200':
+          description: Знайдено
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Item' }
+        '404':
+          description: Не знайдено
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+    patch:
+      summary: Змінити назву та/або опис
+      operationId: updateItem
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateItemRequest'
+      responses:
+        '200':
+          description: Оновлено
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Item' }
+        '400':
+          description: Невалідні дані
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404':
+          description: Не знайдено
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+    delete:
+      summary: Видалити річ
+      operationId: deleteItem
+      responses:
+        '204':
+          description: Видалено (без тіла)
+        '404':
+          description: Не знайдено
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /api/items/{id}/photo:
+    parameters:
+      - $ref: '#/components/parameters/ItemId'
+    get:
+      summary: Отримати фото речі
+      operationId: getPhoto
+      responses:
+        '200':
+          description: Зображення
+          content:
+            image/jpeg:
+              schema: { type: string, format: binary }
+            image/png:
+              schema: { type: string, format: binary }
+            image/webp:
+              schema: { type: string, format: binary }
+        '404':
+          description: Річ або фото не знайдено
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+    put:
+      summary: Замінити фото речі
+      operationId: replacePhoto
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [photo]
+              properties:
+                photo:
+                  type: string
+                  format: binary
+                  description: Файл зображення (jpeg/png/webp)
+      responses:
+        '200':
+          description: Фото замінено
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Item' }
+        '400':
+          description: Файл не є зображенням
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404':
+          description: Річ не знайдено
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /register:
+    get:
+      summary: Сторінка реєстрації (HTML-форма)
+      operationId: registerForm
+      responses:
+        '200':
+          description: HTML-форма
+          content:
+            text/html:
+              schema: { type: string }
+    post:
+      summary: Відправити форму реєстрації
+      operationId: registerSubmit
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [name, photo]
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                description:
+                  type: string
+                photo:
+                  type: string
+                  format: binary
+      responses:
+        '303':
+          description: Річ створено, перенаправлення на сторінку результату
+          headers:
+            Location:
+              schema: { type: string }
+        '400':
+          description: Немає назви або файл не є зображенням
+          content:
+            text/html:
+              schema: { type: string }
+
+  /search:
+    get:
+      summary: Сторінка пошуку та результати
+      operationId: search
+      parameters:
+        - name: q
+          in: query
+          required: false
+          description: Ідентифікатор речі
+          schema: { type: string }
+        - name: photo
+          in: query
+          required: false
+          description: Прапорець — додати посилання на фото
+          schema: { type: string }
+      responses:
+        '200':
+          description: HTML-сторінка пошуку (з результатом або без)
+          content:
+            text/html:
+              schema: { type: string }
+
+components:
+  parameters:
+    ItemId:
+      name: id
+      in: path
+      required: true
+      description: Ідентифікатор речі
+      schema:
+        type: string
+        pattern: '^[a-f0-9]{8}$'
+
+  schemas:
+    Item:
+      type: object
+      required: [id, name, description, photoUrl, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+          example: a1b2c3d4
+        name:
+          type: string
+          example: Ноутбук Dell
+        description:
+          type: string
+          example: Кафедральний, 2023 рік
+        photoUrl:
+          type: string
+          format: uri
+          example: http://localhost:8080/api/items/a1b2c3d4/photo
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    UpdateItemRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        description:
+          type: string
+
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              enum: [VALIDATION_ERROR, NOT_FOUND, METHOD_NOT_ALLOWED]
+            message:
+              type: string
