@@ -1,0 +1,112 @@
+{
+  "info": {
+    "name": "Lab7 Inventory",
+    "description": "Колекція запитів до сервісу інвентаризації (лабораторна робота №7)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "itemId", "value": "35176c00" }
+  ],
+  "item": [
+    {
+      "name": "1. GET /register (форма)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/register"
+      }
+    },
+    {
+      "name": "2. POST /api/items — немає (перевірка 404)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/items/zzzzzzzz"
+      }
+    },
+    {
+      "name": "3. GET /api/items (список) — 200",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/items"
+      }
+    },
+    {
+      "name": "4. GET /api/items/{id} — 200",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/items/{{itemId}}"
+      }
+    },
+    {
+      "name": "5. GET /api/items/{id} — 404",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/items/zzzzzzzz"
+      }
+    },
+    {
+      "name": "6. PATCH /api/items/{id} — 200",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"name\":\"Оновлена назва\",\"description\":\"Новий опис\"}" },
+        "url": "{{baseUrl}}/api/items/{{itemId}}"
+      }
+    },
+    {
+      "name": "7. PATCH /api/items/{id} — 400 (порожня назва)",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"name\":\"\"}" },
+        "url": "{{baseUrl}}/api/items/{{itemId}}"
+      }
+    },
+    {
+      "name": "8. GET /api/items/{id}/photo — 200",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/items/{{itemId}}/photo"
+      }
+    },
+    {
+      "name": "9. GET /api/items/{id}/photo — 404",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/items/zzzzzzzz/photo"
+      }
+    },
+    {
+      "name": "10. PUT /api/items/{id}/photo — 200",
+      "request": {
+        "method": "PUT",
+        "body": {
+          "mode": "formdata",
+          "formdata": [{ "key": "photo", "type": "file", "src": "" }]
+        },
+        "url": "{{baseUrl}}/api/items/{{itemId}}/photo"
+      }
+    },
+    {
+      "name": "11. DELETE /api/items/{id} — 204",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/items/{{itemId}}"
+      }
+    },
+    {
+      "name": "12. DELETE /api/items/{id} — 404",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/items/zzzzzzzz"
+      }
+    },
+    {
+      "name": "13. 405 — непідтримуваний метод",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/items"
+      }
+    }
+  ]
+}
